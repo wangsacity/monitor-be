@@ -53,6 +53,7 @@ export class MapService {
           visualData: true,
           priceOverride: true,
           status: true,
+          additionalProperties: true,
           unitNumber: true,
           imageId: true,
           category: {
