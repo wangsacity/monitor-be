@@ -8,15 +8,19 @@ import { DataSource, Repository } from 'typeorm';
 
 @Injectable()
 export class ImageLinkRepository extends Repository<ImageLinks> {
-  async processAndUpload(files: Express.Multer.File[]): Promise<number> {
+  async processAndUpload(files: Express.Multer.File[], id?: string): Promise<number> {
     const qR = this.datasource.createQueryRunner();
     try {
       await qR.connect();
       await qR.startTransaction();
       const manager = qR.manager;
       // Resize & compress with sharp
-      const images: ImageEntity[] = [];
-      const imageLink = new ImageLinks();
+      let images: ImageEntity[] = [];
+      let imageLink: ImageLinks = new ImageLinks();
+      if (id) {
+        imageLink = await manager.findOne(ImageLinks, { where: { id: +id }, relations: { images: true } })
+        
+      }
       await manager.save(imageLink);
       // const maxId = await this.imageLinkRepository.maximum('id');
       for (const file of files) {

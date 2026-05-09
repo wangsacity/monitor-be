@@ -29,12 +29,12 @@ export class UnitController {
 
   @Get('detail/:id')
   findOne(@Param('id') id: string) {
-    return this.unitService.findOne(+id);
+    return this.unitService.findOne(id);
   }
 
   @Patch('update/:id')
   update(@Param('id') id: string, @Body() updateUnitDto: UpdateUnitDto) {
-    return this.unitService.update(+id, updateUnitDto);
+    return this.unitService.update(id, updateUnitDto);
   }
 
   @Delete('remove/:id')

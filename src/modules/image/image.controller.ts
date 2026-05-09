@@ -17,13 +17,21 @@ import { NoTransformInterceptor } from 'src/commons/interceptors/no-transform.in
 
 @Controller('image')
 export class ImageController {
-  constructor(private readonly imageService: ImageService) {}
+  constructor(private readonly imageService: ImageService) { }
   @Post('upload')
   @UseInterceptors(
     FilesInterceptor('files', 10, { limits: { fileSize: 10 * 1024 * 1024 } }),
   )
   async create(@UploadedFiles() files: Express.Multer.File[]) {
     return await this.imageService.processAndUpload(files);
+  }
+
+  @Patch('upload/image/:id')
+  @UseInterceptors(
+    FilesInterceptor('files', 10, { limits: { fileSize: 10 * 1024 * 1024 } }),
+  )
+  async patch(@UploadedFiles() files: Express.Multer.File[], @Param('id') id: string) {
+    return await this.imageService.processAndUpload(files,id);
   }
 
   @Get('list/:id')
@@ -39,11 +47,6 @@ export class ImageController {
       type: image.mimetype,
       disposition: `inline; filename="${image.originalName}"`,
     });
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateImageDto: UpdateImageDto) {
-    return this.imageService.update(+id, updateImageDto);
   }
 
   @Delete(':id')

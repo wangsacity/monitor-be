@@ -59,6 +59,8 @@ export class MapService {
           category: {
             id: true,
             name: true,
+            imageId: true,
+            description: true,
             type: true,
           },
         },

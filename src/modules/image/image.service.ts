@@ -6,7 +6,7 @@ import {
 import { UpdateImageDto } from './dto/update-image.dto';
 import { ImageRepository } from 'src/repositories/image.repository';
 import { ImageLinkRepository } from 'src/repositories/image-link.repository';
-import { QueryRunner } from 'typeorm';
+import { In, QueryRunner } from 'typeorm';
 import { ImageLinks } from 'src/entities/image-links.entity';
 import { ImageEntity } from 'src/entities/image.entity';
 import { MinioService } from 'src/minio.service';
@@ -17,7 +17,16 @@ export class ImageService {
     private readonly imageRepository: ImageRepository,
     private readonly imageLinkRepository: ImageLinkRepository,
     private readonly minio: MinioService,
-  ) {}
+  ) { }
+
+  async deleteImages(deletedImages: number[], qR: QueryRunner) {
+    const images = await this.imageRepository.find({ where: { id: In(deletedImages) }, select: { id: true, key: true } });
+    for (let index = 0; index < images.length; index++) {
+      const element = images[index];
+      await this.minio.deleteObject(element.key)
+    }
+    await qR.manager.delete(ImageEntity, deletedImages)
+  }
 
   async getStream(id: number) {
     const image = await this.imageRepository.findOneBy({ id });
@@ -30,8 +39,8 @@ export class ImageService {
     return { stream, image };
   }
 
-  async processAndUpload(files: Express.Multer.File[]): Promise<number> {
-    return this.imageLinkRepository.processAndUpload(files);
+  async processAndUpload(files: Express.Multer.File[], id?: string): Promise<number> {
+    return this.imageLinkRepository.processAndUpload(files, id);
   }
 
   findAll() {
